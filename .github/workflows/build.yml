@@ -57,7 +57,7 @@ jobs:
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Path 'build\v1.7.0' -Force | Out-Null
-          Copy-Item -Path 'source.zip' -Destination 'build\v1.7.0\期策桌面版-v1.7.0-源码.zip' -Force
+          Copy-Item -Path '..\source.zip' -Destination 'build\v1.7.0\期策桌面版-v1.7.0-源码.zip' -Force
           Get-ChildItem 'build\v1.7.0' | Select-Object Name,Length
 
       - name: Build payload zip
