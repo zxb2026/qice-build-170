@@ -53,7 +53,7 @@ jobs:
 
       - name: Build payload zip
         working-directory: src
-        shell: pwwsh
+        shell: pwsh
         run: |
           Compress-Archive -Path 'dist\期策\*' -DestinationPath 'build\v1.7.0\payload.zip' -Force
           Get-ChildItem 'build\v1.7.0' | Select-Object Name,Length
