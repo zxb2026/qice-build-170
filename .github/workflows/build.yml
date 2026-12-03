@@ -36,6 +36,15 @@ jobs:
           python -m pip install --upgrade pip
           python -m pip install PySide6==6.7.3 pyinstaller==6.11.1
 
+      - name: Patch spec name
+        working-directory: src
+        shell: pwsh
+        run: |
+          $spec = Get-Content QiCe.spec -Raw
+          $spec = $spec.Replace("name='QiCe'", "name='期策'")
+          [IO.File]::WriteAllText((Resolve-Path QiCe.spec), $spec, (New-Object System.Text.UTF8Encoding($false)))
+          Select-String -Path QiCe.spec -Pattern 'name='
+
       - name: Build EXE
         working-directory: src
         run: |
