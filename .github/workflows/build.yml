@@ -18,7 +18,7 @@ jobs:
           echo $env:PROCESSOR_ARCHITECTURE
 
       - name: Download source package
-        shell: pwsh
+        shell: pwwsh
         run: |
           curl.exe -L --fail -o source.zip https://aka.doubaocdn.com/s/7hWDald5fB
           Expand-Archive -Path source.zip -DestinationPath src -Force
@@ -54,6 +54,13 @@ jobs:
           $iss = $iss.Replace('x64compatible', 'x64')
           [IO.File]::WriteAllText((Resolve-Path 'installer\qice.iss'), $iss, (New-Object System.Text.UTF8Encoding($false)))
           Select-String -Path 'installer\qice.iss' -Pattern 'PayloadDir|Architectures'
+
+      - name: Download Chinese translation
+        working-directory: src
+        shell: pwsh
+        run: |
+          curl.exe -L --fail -o 'installer\ChineseSimplified.isl' https://raw.githubusercontent.com/jrsoftware/issrc/refs/heads/main/Files/Languages/ChineseSimplified.isl
+          Get-Item 'installer\ChineseSimplified.isl' | Select-Object Name,Length
 
       - name: Build EXE
         working-directory: src
@@ -107,6 +114,8 @@ jobs:
           }
           Write-Host "ISCC=$iscc"
           if (-not $iscc) { throw 'ISCC not found' }
+          $langDir = Join-Path (Split-Path $iscc) 'Languages'
+          Copy-Item 'installer\ChineseSimplified.isl' -Destination (Join-Path $langDir 'ChineseSimplified.isl') -Force
           $log = & $iscc 'installer\qice.iss' 2>&1
           $log | ForEach-Object { Write-Host $_ }
           if ($LASTEXITCODE -ne 0) {
