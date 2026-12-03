@@ -45,14 +45,15 @@ jobs:
           [IO.File]::WriteAllText((Resolve-Path QiCe.spec), $spec, (New-Object System.Text.UTF8Encoding($false)))
           Select-String -Path QiCe.spec -Pattern 'name='
 
-      - name: Patch installer payload path
+      - name: Patch installer
         working-directory: src
         shell: pwsh
         run: |
           $iss = Get-Content 'installer\qice.iss' -Raw
           $iss = $iss.Replace('..\..\build\v1.7.0', '..\build\v1.7.0')
+          $iss = $iss.Replace('x64compatible', 'x64')
           [IO.File]::WriteAllText((Resolve-Path 'installer\qice.iss'), $iss, (New-Object System.Text.UTF8Encoding($false)))
-          Select-String -Path 'installer\qice.iss' -Pattern 'PayloadDir'
+          Select-String -Path 'installer\qice.iss' -Pattern 'PayloadDir|Architectures'
 
       - name: Build EXE
         working-directory: src
@@ -97,19 +98,22 @@ jobs:
         working-directory: src
         shell: pwsh
         run: |
-          $iscc = @(
-            'C:\Program Files (x86)\Inno Setup 6\ISCC.exe',
-            'C:\Program Files\Inno Setup 6\ISCC.exe'
-          ) | Where-Object { Test-Path $_ } | Select-Object -First 1
+          $iscc = (Get-Command iscc -ErrorAction SilentlyContinue).Source
           if (-not $iscc) {
-            $iscc = Get-ChildItem 'C:\Program Files*' -Recurse -Filter ISCC.exe -ErrorAction SilentlyContinue | Select-Object -First 1 -ExpandProperty FullName
+            $iscc = @(
+              'C:\Program Files (x86)\Inno Setup 6\ISCC.exe',
+              'C:\Program Files\Inno Setup 6\ISCC.exe'
+            ) | Where-Object { Test-Path $_ } | Select-Object -First 1
           }
           Write-Host "ISCC=$iscc"
           if (-not $iscc) { throw 'ISCC not found' }
           $log = & $iscc 'installer\qice.iss' 2>&1
-          $log | Write-Host
-          $log | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append -Encoding utf8
-          if ($LASTEXITCODE -ne 0) { throw "ISCC failed with exit code $LASTEXITCODE" }
+          $log | ForEach-Object { Write-Host $_ }
+          if ($LASTEXITCODE -ne 0) {
+            $tail = ($log | Select-Object -Last 6) -join ' | '
+            Write-Output "::error title=ISCC::$tail"
+            throw "ISCC failed with exit code $LASTEXITCODE"
+          }
           Get-ChildItem 'build\v1.7.0' | Select-Object Name,Length
 
       - name: Publish release
