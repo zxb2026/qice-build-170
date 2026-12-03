@@ -45,6 +45,24 @@ jobs:
           [IO.File]::WriteAllText((Resolve-Path QiCe.spec), $spec, (New-Object System.Text.UTF8Encoding($false)))
           Select-String -Path QiCe.spec -Pattern 'name='
 
+      - name: Patch installer
+        working-directory: src
+        shell: pwsh
+        run: |
+          $iss = Get-Content 'installer\qice.iss' -Raw
+          $iss = $iss.Replace('..\..\build\v1.7.0', '..\build\v1.7.0')
+          $iss = $iss.Replace('compiler:Languages\ChineseSimplified.isl', 'ChineseSimplified.isl')
+          $iss = $iss.Replace('x64compatible', 'x64')
+          [IO.File]::WriteAllText((Resolve-Path 'installer\qice.iss'), $iss, (New-Object System.Text.UTF8Encoding($false)))
+          Select-String -Path 'installer\qice.iss' -Pattern 'PayloadDir|Architectures|MessagesFile'
+
+      - name: Download Chinese translation
+        working-directory: src
+        shell: pwsh
+        run: |
+          curl.exe -L --fail -o 'installer\ChineseSimplified.isl' https://raw.githubusercontent.com/jrsoftware/issrc/refs/heads/main/Files/Languages/ChineseSimplified.isl
+          Get-Item 'installer\ChineseSimplified.isl' | Select-Object Name,Length
+
       - name: Build EXE
         working-directory: src
         run: |
@@ -60,11 +78,50 @@ jobs:
           Copy-Item -Path '..\source.zip' -Destination 'build\v1.7.0\期策桌面版-v1.7.0-源码.zip' -Force
           Get-ChildItem 'build\v1.7.0' | Select-Object Name,Length
 
+      - name: Build payload zip
+        working-directory: src
+        shell: pwsh
+        run: |
+          Compress-Archive -Path 'dist\期策\*' -DestinationPath 'build\v1.7.0\payload.zip' -Force
+          Get-ChildItem 'build\v1.7.0' | Select-Object Name,Length
+
+      - name: Rename payload
+        working-directory: src
+        shell: pwsh
+        run: |
+          Move-Item -Path 'build\v1.7.0\payload.zip' -Destination 'build\v1.7.0\payload.dat' -Force
+          Get-ChildItem 'build\v1.7.0' | Select-Object Name,Length
+
       - name: Build portable zip
         working-directory: src
         shell: pwsh
         run: |
           Compress-Archive -Path 'dist\期策\*' -DestinationPath 'build\v1.7.0\期策-v1.7.0-Windows免安装.zip' -Force
+          Get-ChildItem 'build\v1.7.0' | Select-Object Name,Length
+
+      - name: Install Inno Setup
+        run: choco install innosetup --no-progress -y
+
+      - name: Build installer
+        working-directory: src
+        shell: pwsh
+        run: |
+          $iscc = (Get-Command iscc -ErrorAction SilentlyContinue).Source
+          if (-not $iscc) {
+            $iscc = @(
+              'C:\Program Files (x86)\Inno Setup 6\ISCC.exe',
+              'C:\Program Files\Inno Setup 6\ISCC.exe'
+            ) | Where-Object { Test-Path $_ } | Select-Object -First 1
+          }
+          Write-Host "ISCC=$iscc"
+          if (-not $iscc) { throw 'ISCC not found' }
+          $log = & $iscc 'installer\qice.iss' 2>&1
+          $log | ForEach-Object { Write-Host $_ }
+          if ($LASTEXITCODE -ne 0) {
+            $tail = ($log | Select-Object -Last 6) -join ' | '
+            Write-Output "::error title=ISCC::$tail"
+            throw "ISCC failed with exit code $LASTEXITCODE"
+          }
           Get-ChildItem 'build\v1.7.0' | Select-Object Name,Length
 
       - name: Publish release
@@ -74,5 +131,6 @@ jobs:
           name: 期策桌面版 v1.7.0
           body: Windows 10/11 x64；默认 3 秒真实行情、1/5/15/30/60 分钟与日线、附图自动信号。
           files: |
+            src/build/v1.7.0/期策-v1.7.0-安装版.exe
             src/build/v1.7.0/期策-v1.7.0-Windows免安装.zip
             src/build/v1.7.0/期策桌面版-v1.7.0-源码.zip
