@@ -45,6 +45,15 @@ jobs:
           [IO.File]::WriteAllText((Resolve-Path QiCe.spec), $spec, (New-Object System.Text.UTF8Encoding($false)))
           Select-String -Path QiCe.spec -Pattern 'name='
 
+      - name: Patch installer payload path
+        working-directory: src
+        shell: pwsh
+        run: |
+          $iss = Get-Content 'installer\qice.iss' -Raw
+          $iss = $iss.Replace('..\..\build\v1.7.0', '..\build\v1.7.0')
+          [IO.File]::WriteAllText((Resolve-Path 'installer\qice.iss'), $iss, (New-Object System.Text.UTF8Encoding($false)))
+          Select-String -Path 'installer\qice.iss' -Pattern 'PayloadDir'
+
       - name: Build EXE
         working-directory: src
         run: |
