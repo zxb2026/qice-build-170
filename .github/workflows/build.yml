@@ -18,7 +18,7 @@ jobs:
           echo $env:PROCESSOR_ARCHITECTURE
 
       - name: Download source package
-        shell: pwwsh
+        shell: pwsh
         run: |
           curl.exe -L --fail -o source.zip https://aka.doubaocdn.com/s/7hWDald5fB
           Expand-Archive -Path source.zip -DestinationPath src -Force
