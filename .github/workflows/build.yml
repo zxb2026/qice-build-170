@@ -80,12 +80,12 @@ jobs:
           $vcFiles = Get-ChildItem 'build\v1.7.9\payload\_internal' -Recurse -File | Where-Object { $_.Name -match '^(VCRUNTIME140|MSVCP140|CONVCRT140)' }
           foreach ($f in $vcFiles) { Rename-Item -LiteralPath $f.FullName -NewName ($f.Name + '.bak') }
           @'
-@echo off
-for /r "%~dp0_internal" %%f in (*.dll.bak) do (
-  copy /Y "%%f" "%%~dpnf" >nul 2>&1
-  if not errorlevel 1 del "%%f" >nul 2>&1
-)
-'@ | Set-Content 'build\v1.7.9\payload\restore_vc.bat' -Encoding ASCII
+          @echo off
+          for /r "%~dp0_internal" %%f in (*.dll.bak) do (
+            copy /Y "%%f" "%%~dpnf" >nul 2>&1
+            if not errorlevel 1 del "%%f" >nul 2>&1
+          )
+          '@ | Set-Content 'build\v1.7.9\payload\restore_vc.bat' -Encoding ASCII
           Get-ChildItem 'build\v1.7.9' | Select-Object Name,Length
 
       - name: Build portable zip
