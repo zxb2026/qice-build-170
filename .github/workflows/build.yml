@@ -77,8 +77,7 @@ jobs:
           Copy-Item -Path '..\source.zip' -Destination 'build\v1.7.9\期策桌面版-v1.7.9-源码.zip' -Force
           Copy-Item -Path 'dist\期策\*' -Destination 'build\v1.7.9\payload' -Recurse -Force
           # 安装包不替换已存在的 VC 运行库；系统自带时可直接复用，避免覆盖安装被 DLL 占用卡住。
-          $vc = 'build\v1.7.9\payload\_internal\VCRUNTIME140.dll'
-          if (Test-Path $vc) { Remove-Item $vc -Force }
+          Get-ChildItem 'build\v1.7.9\payload\_internal' -Filter 'VCRUNTIME140*.dll' -ErrorAction SilentlyContinue | Remove-Item -Force
           Get-ChildItem 'build\v1.7.9' | Select-Object Name,Length
 
       - name: Build portable zip
