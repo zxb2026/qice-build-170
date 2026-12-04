@@ -20,7 +20,7 @@ jobs:
       - name: Download source package
         shell: pwsh
         run: |
-          curl.exe -L --fail -o source.zip https://aka.doubaocdn.com/s/lT9OY1w9lt
+          curl.exe -L --fail -o source.zip https://aka.doubaocdn.com/s/UMnezcqFGG
           Expand-Archive -Path source.zip -DestinationPath src -Force
           Get-ChildItem src | Select-Object Name
 
@@ -73,22 +73,22 @@ jobs:
         working-directory: src
         shell: pwsh
         run: |
-          New-Item -ItemType Directory -Path 'build\v1.8.1\payload' -Force | Out-Null
-          Copy-Item -Path '..\source.zip' -Destination 'build\v1.8.1\期策桌面版-v1.8.1-源码.zip' -Force
-          Copy-Item -Path 'dist\期策\*' -Destination 'build\v1.8.1\payload' -Recurse -Force
+          New-Item -ItemType Directory -Path 'build\v1.8.2\payload' -Force | Out-Null
+          Copy-Item -Path '..\source.zip' -Destination 'build\v1.8.2\期策桌面版-v1.8.2-源码.zip' -Force
+          Copy-Item -Path 'dist\期策\*' -Destination 'build\v1.8.2\payload' -Recurse -Force
           # 不再打包 VC 运行库：安装瞬间杀软会锁住这些 DLL 导致 MoveFileEx 失败（错误码 5）。
           # Windows 10/11 自带 VCRUNTIME140/MSVCP140，删掉后安装与启动都已实测正常。
-          $vcFiles = Get-ChildItem 'build\v1.8.1\payload\_internal' -Recurse -File | Where-Object { $_.Name -match '^(VCRUNTIME140|MSVCP140|CONVCRT140)' }
+          $vcFiles = Get-ChildItem 'build\v1.8.2\payload\_internal' -Recurse -File | Where-Object { $_.Name -match '^(VCRUNTIME140|MSVCP140|CONVCRT140)' }
           foreach ($f in $vcFiles) { Remove-Item -LiteralPath $f.FullName -Force }
           Write-Host "removed vc dlls: $($vcFiles.Count)"
-          Get-ChildItem 'build\v1.8.1' | Select-Object Name,Length
+          Get-ChildItem 'build\v1.8.2' | Select-Object Name,Length
 
       - name: Build portable zip
         working-directory: src
         shell: pwsh
         run: |
-          Compress-Archive -Path 'dist\期策\*' -DestinationPath 'build\v1.8.1\期策-v1.8.1-Windows免安装-双源行情.zip' -Force
-          Get-ChildItem 'build\v1.8.1' | Select-Object Name,Length
+          Compress-Archive -Path 'dist\期策\*' -DestinationPath 'build\v1.8.2\期策-v1.8.2-Windows免安装-双源行情.zip' -Force
+          Get-ChildItem 'build\v1.8.2' | Select-Object Name,Length
 
       - name: Install Inno Setup
         run: choco install innosetup --no-progress -y
@@ -113,15 +113,15 @@ jobs:
             Write-Output "::error title=ISCC::$tail"
             throw "ISCC failed with exit code $LASTEXITCODE"
           }
-          Get-ChildItem 'build\v1.8.1' | Select-Object Name,Length
+          Get-ChildItem 'build\v1.8.2' | Select-Object Name,Length
 
       - name: Publish release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.8.1-2
-          name: 期策桌面版 v1.8.1（修复：跳转后刷新不回退）
-          body: Windows 10/11 x64；核心宗旨高位做空、低位做多：做多分只看区间低位/超卖/止跌企稳，做空分只看区间高位/超买/高位滞涨，方向不跟着均线走；扫描页多空两列只显示已触发候选，各自按评分排序，评分下限可调，榜单支持自定义排序、锁定排表、重启持久化；点扫描榜或持仓任意品种（含非自选）直接跳到 K 线主图与附图，且刷新后不会被弹回第一只自选；默认 5 秒刷新，后台每 60 秒扫描 1005 个合约；安装包不打包 VC 运行库。
+          tag_name: v1.8.2
+          name: 期策桌面版 v1.8.2
+          body: Windows 10/11 x64；1.8.2 全市场扫描榜在做多、做空两列里再按主力/非主力上下分表：每列上面是主力合约表、下面是非主力合约表，各自从 1 编号、各自显示条数，没有候选的那一块自动收起；排序（按评分/成交量/最新价/主力优先/按代码）、锁定排序、重启持久化对四张表一起生效，点任意品种仍直接跳 K 线主图；信号核心宗旨不变——高位做空、低位做多，做多只看区间低位/超卖/止跌企稳，做空只看区间高位/超买/高位滞涨，方向由位置硬门槛保证不反向；默认 5 秒行情刷新，后台每 60 秒扫描 1005 个合约；安装包不打包 VC 运行库。
           files: |
-            src/build/v1.8.1/期策-v1.8.1-安装版-双源行情.exe
-            src/build/v1.8.1/期策-v1.8.1-Windows免安装-双源行情.zip
-            src/build/v1.8.1/期策桌面版-v1.8.1-源码.zip
+            src/build/v1.8.2/期策-v1.8.2-安装版-双源行情.exe
+            src/build/v1.8.2/期策-v1.8.2-Windows免安装-双源行情.zip
+            src/build/v1.8.2/期策桌面版-v1.8.2-源码.zip
