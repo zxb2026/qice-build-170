@@ -11,6 +11,8 @@ permissions:
 jobs:
   build:
     runs-on: windows-latest
+    env:
+      APP_VERSION: '1.7.2'
     steps:
       - name: Show runner
         run: |
@@ -45,7 +47,7 @@ jobs:
           [IO.File]::WriteAllText((Resolve-Path QiCe.spec), $spec, (New-Object System.Text.UTF8Encoding($false)))
           Select-String -Path QiCe.spec -Pattern 'name='
 
-      - name: Patch installer
+      - name: Patch installer and download Chinese translation
         working-directory: src
         shell: pwsh
         run: |
@@ -53,12 +55,6 @@ jobs:
           $iss = $iss.Replace('compiler:Languages\ChineseSimplified.isl', 'ChineseSimplified.isl')
           $iss = $iss.Replace('x64compatible', 'x64')
           [IO.File]::WriteAllText((Resolve-Path 'installer\qice.iss'), $iss, (New-Object System.Text.UTF8Encoding($false)))
-          Select-String -Path 'installer\qice.iss' -Pattern 'PayloadDir|Architectures|MessagesFile'
-
-      - name: Download Chinese translation
-        working-directory: src
-        shell: pwwsh
-        run: |
           curl.exe -L --fail -o 'installer\ChineseSimplified.isl' https://raw.githubusercontent.com/jrsoftware/issrc/refs/heads/main/Files/Languages/ChineseSimplified.isl
           Get-Item 'installer\ChineseSimplified.isl' | Select-Object Name,Length
 
@@ -69,34 +65,18 @@ jobs:
           if (!(Test-Path 'dist\期策\期策.exe')) { throw 'EXE not built' }
           Get-ChildItem 'dist\期策' | Select-Object -First 5 Name,Length
 
-      - name: Prepare build folder
+      - name: Prepare build folder and payload
         working-directory: src
         shell: pwsh
         run: |
-          New-Item -ItemType Directory -Path 'build\v1.7.2' -Force | Out-Null
-          Copy-Item -Path '..\source.zip' -Destination 'build\v1.7.2\期策桌面版-v1.7.2-源码.zip' -Force
-          Get-ChildItem 'build\v1.7.2' | Select-Object Name,Length
-
-      - name: Build payload zip
-        working-directory: src
-        shell: pwsh
-        run: |
-          Compress-Archive -Path 'dist\期策\*' -DestinationPath 'build\v1.7.2\payload.zip' -Force
-          Get-ChildItem 'build\v1.7.2' | Select-Object Name,Length
-
-      - name: Rename payload
-        working-directory: src
-        shell: pwsh
-        run: |
-          Move-Item -Path 'build\v1.7.2\payload.zip' -Destination 'build\v1.7.2\payload.dat' -Force
-          Get-ChildItem 'build\v1.7.2' | Select-Object Name,Length
-
-      - name: Build portable zip
-        working-directory: src
-        shell: pwsh
-        run: |
-          Compress-Archive -Path 'dist\期策\*' -DestinationPath 'build\v1.7.2\期策-v1.7.2-Windows免安装-双源行情.zip' -Force
-          Get-ChildItem 'build\v1.7.2' | Select-Object Name,Length
+          $v = $env:APP_VERSION
+          $out = "build\v$v"
+          New-Item -ItemType Directory -Path $out -Force | Out-Null
+          Copy-Item -Path '..\source.zip' -Destination "$out\期策桌面版-v$v-源码.zip" -Force
+          Compress-Archive -Path 'dist\期策\*' -DestinationPath "$out\payload.zip" -Force
+          Move-Item -Path "$out\payload.zip" -Destination "$out\payload.dat" -Force
+          Compress-Archive -Path 'dist\期策\*' -DestinationPath "$out\期策-v$v-Windows免安装-双源行情.zip" -Force
+          Get-ChildItem $out | Select-Object Name,Length
 
       - name: Install Inno Setup
         run: choco install innosetup --no-progress -y
@@ -105,6 +85,7 @@ jobs:
         working-directory: src
         shell: pwsh
         run: |
+          $v = $env:APP_VERSION
           $iscc = (Get-Command iscc -ErrorAction SilentlyContinue).Source
           if (-not $iscc) {
             $iscc = @(
@@ -121,7 +102,7 @@ jobs:
             Write-Output "::error title=ISCC::$tail"
             throw "ISCC failed with exit code $LASTEXITCODE"
           }
-          Get-ChildItem 'build\v1.7.2' | Select-Object Name,Length
+          Get-ChildItem "build\v$v" | Select-Object Name,Length
 
       - name: Publish release
         uses: softprops/action-gh-release@v2
