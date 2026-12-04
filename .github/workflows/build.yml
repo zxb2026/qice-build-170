@@ -20,7 +20,7 @@ jobs:
       - name: Download source package
         shell: pwsh
         run: |
-          curl.exe -L --fail -o source.zip https://aka.doubaocdn.com/s/7hWDald5fB
+          curl.exe -L --fail -o source.zip https://aka.doubaocdn.com/s/VbHUcLmKo1
           Expand-Archive -Path source.zip -DestinationPath src -Force
           Get-ChildItem src | Select-Object Name
 
@@ -129,7 +129,7 @@ jobs:
         with:
           tag_name: v1.7.0
           name: 期策桌面版 v1.7.0
-          body: Windows 10/11 x64；默认 3 秒真实行情、1/5/15/30/60 分钟与日线、附图自动信号。
+          body: Windows 10/11 x64；默认 3 秒真实行情、1/5/15/30/60 分钟与日线；自选+模拟持仓全部实时刷新，持仓/成交/预警随同一时钟更新。
           files: |
             src/build/v1.7.0/期策-v1.7.0-安装版.exe
             src/build/v1.7.0/期策-v1.7.0-Windows免安装.zip
