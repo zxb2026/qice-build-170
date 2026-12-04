@@ -20,7 +20,7 @@ jobs:
       - name: Download source package
         shell: pwsh
         run: |
-          curl.exe -L --fail -o source.zip https://aka.doubaocdn.com/s/Rx1UykpV6D
+          curl.exe -L --fail -o source.zip https://aka.doubaocdn.com/s/mn4ht9w2X2
           Expand-Archive -Path source.zip -DestinationPath src -Force
           Get-ChildItem src | Select-Object Name
 
@@ -73,17 +73,17 @@ jobs:
         working-directory: src
         shell: pwsh
         run: |
-          New-Item -ItemType Directory -Path 'build\v1.7.8\payload' -Force | Out-Null
-          Copy-Item -Path '..\source.zip' -Destination 'build\v1.7.8\期策桌面版-v1.7.8-源码.zip' -Force
-          Copy-Item -Path 'dist\期策\*' -Destination 'build\v1.7.8\payload' -Recurse -Force
-          Get-ChildItem 'build\v1.7.8' | Select-Object Name,Length
+          New-Item -ItemType Directory -Path 'build\v1.7.9\payload' -Force | Out-Null
+          Copy-Item -Path '..\source.zip' -Destination 'build\v1.7.9\期策桌面版-v1.7.9-源码.zip' -Force
+          Copy-Item -Path 'dist\期策\*' -Destination 'build\v1.7.9\payload' -Recurse -Force
+          Get-ChildItem 'build\v1.7.9' | Select-Object Name,Length
 
       - name: Build portable zip
         working-directory: src
         shell: pwsh
         run: |
-          Compress-Archive -Path 'dist\期策\*' -DestinationPath 'build\v1.7.8\期策-v1.7.8-Windows免安装-双源行情.zip' -Force
-          Get-ChildItem 'build\v1.7.8' | Select-Object Name,Length
+          Compress-Archive -Path 'dist\期策\*' -DestinationPath 'build\v1.7.9\期策-v1.7.9-Windows免安装-双源行情.zip' -Force
+          Get-ChildItem 'build\v1.7.9' | Select-Object Name,Length
 
       - name: Install Inno Setup
         run: choco install innosetup --no-progress -y
@@ -108,15 +108,15 @@ jobs:
             Write-Output "::error title=ISCC::$tail"
             throw "ISCC failed with exit code $LASTEXITCODE"
           }
-          Get-ChildItem 'build\v1.7.8' | Select-Object Name,Length
+          Get-ChildItem 'build\v1.7.9' | Select-Object Name,Length
 
       - name: Publish release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.7.8
-          name: 期策桌面版 v1.7.8
-          body: Windows 10/11 x64；1.7.8 修正最新价字段（q63），不再把昨结/开盘价当最新价；可视区、持仓与选中合约每轮集金号+新浪双源校验，偏差超 0.15% 自动校准；3 秒刷新、20 秒看门狗；安装器直接铺文件，旧进程运行时也能覆盖安装，无需先卸载。
+          tag_name: v1.7.9
+          name: 期策桌面版 v1.7.9
+          body: Windows 10/11 x64；1.7.9 默认 5 秒行情刷新；新增全市场自动扫描，后台每 60 秒扫描 1005 个挂牌合约，按评分与流动性排序，自动对前 2 个候选模拟开多/开空（受最大持仓、单笔风险、当日亏损和本地模型否决约束）；候选自动用集金号+新浪双源校验；保留 q63 最新价修复、20 秒看门狗与旧进程运行时覆盖安装。
           files: |
-            src/build/v1.7.8/期策-v1.7.8-安装版-双源行情.exe
-            src/build/v1.7.8/期策-v1.7.8-Windows免安装-双源行情.zip
-            src/build/v1.7.8/期策桌面版-v1.7.8-源码.zip
+            src/build/v1.7.9/期策-v1.7.9-安装版-双源行情.exe
+            src/build/v1.7.9/期策-v1.7.9-Windows免安装-双源行情.zip
+            src/build/v1.7.9/期策桌面版-v1.7.9-源码.zip
