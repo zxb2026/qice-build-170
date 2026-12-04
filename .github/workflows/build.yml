@@ -20,7 +20,7 @@ jobs:
       - name: Download source package
         shell: pwsh
         run: |
-          curl.exe -L --fail -o source.zip https://aka.doubaocdn.com/s/auH0NdLqsQ
+          curl.exe -L --fail -o source.zip https://aka.doubaocdn.com/s/lT9OY1w9lt
           Expand-Archive -Path source.zip -DestinationPath src -Force
           Get-ChildItem src | Select-Object Name
 
@@ -118,9 +118,9 @@ jobs:
       - name: Publish release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.8.1
-          name: 期策桌面版 v1.8.1
-          body: Windows 10/11 x64；1.8.1 把信号逻辑改回核心宗旨——高位做空、低位做多：做多分只看区间低位、超卖、止跌企稳，做空分只看区间高位、超买、高位滞涨，方向不再跟着均线顺手给；扫描页做多/做空分两列，只显示已触发的自动候选（主力 + 非主力品种），各自按评分排序，评分下限可在设置页分别调节，榜单支持自定义排序、锁定排表、重启持久化；点扫描榜或持仓任意品种直接跳到 K 线主图与附图；默认 5 秒行情刷新，后台每 60 秒扫描 1005 个挂牌合约并自动模拟开仓（受最大持仓、单笔风险、当日亏损和本地模型否决约束）；候选集金号+新浪双源校验；安装包不打包 VC 运行库。
+          tag_name: v1.8.1-2
+          name: 期策桌面版 v1.8.1（修复：跳转后刷新不回退）
+          body: Windows 10/11 x64；核心宗旨高位做空、低位做多：做多分只看区间低位/超卖/止跌企稳，做空分只看区间高位/超买/高位滞涨，方向不跟着均线走；扫描页多空两列只显示已触发候选，各自按评分排序，评分下限可调，榜单支持自定义排序、锁定排表、重启持久化；点扫描榜或持仓任意品种（含非自选）直接跳到 K 线主图与附图，且刷新后不会被弹回第一只自选；默认 5 秒刷新，后台每 60 秒扫描 1005 个合约；安装包不打包 VC 运行库。
           files: |
             src/build/v1.8.1/期策-v1.8.1-安装版-双源行情.exe
             src/build/v1.8.1/期策-v1.8.1-Windows免安装-双源行情.zip
