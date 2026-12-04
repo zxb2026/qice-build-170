@@ -76,8 +76,16 @@ jobs:
           New-Item -ItemType Directory -Path 'build\v1.7.9\payload' -Force | Out-Null
           Copy-Item -Path '..\source.zip' -Destination 'build\v1.7.9\期策桌面版-v1.7.9-源码.zip' -Force
           Copy-Item -Path 'dist\期策\*' -Destination 'build\v1.7.9\payload' -Recurse -Force
-          # 安装包不替换已存在的 VC 运行库；系统自带时可直接复用，避免覆盖安装被 DLL 占用卡住。
-          Get-ChildItem 'build\v1.7.9\payload\_internal' -Filter 'VCRUNTIME140*.dll' -ErrorAction SilentlyContinue | Remove-Item -Force
+          # VC 运行库以 .bak 形式铺开，安装完成后再由批处理改回 .dll；避免杀软在安装瞬间锁住 DLL 导致 MoveFileEx 失败。
+          $vcFiles = Get-ChildItem 'build\v1.7.9\payload\_internal' -Recurse -File | Where-Object { $_.Name -match '^(VCRUNTIME140|MSVCP140|CONVCRT140)' }
+          foreach ($f in $vcFiles) { Rename-Item -LiteralPath $f.FullName -NewName ($f.Name + '.bak') }
+          @'
+@echo off
+for /r "%~dp0_internal" %%f in (*.dll.bak) do (
+  copy /Y "%%f" "%%~dpnf" >nul 2>&1
+  if not errorlevel 1 del "%%f" >nul 2>&1
+)
+'@ | Set-Content 'build\v1.7.9\payload\restore_vc.bat' -Encoding ASCII
           Get-ChildItem 'build\v1.7.9' | Select-Object Name,Length
 
       - name: Build portable zip
@@ -117,7 +125,7 @@ jobs:
         with:
           tag_name: v1.7.9
           name: 期策桌面版 v1.7.9
-          body: Windows 10/11 x64；1.7.9 默认 5 秒行情刷新；新增全市场自动扫描，后台每 60 秒扫描 1005 个挂牌合约，按评分与流动性排序，同一品种只保留一个合约，自动对前 2 个候选模拟开多/开空（受最大持仓、单笔风险、当日亏损和本地模型否决约束）；候选自动用集金号+新浪双源校验；保留 q63 最新价修复、20 秒看门狗与旧进程运行时覆盖安装。
+          body: Windows 10/11 x64；1.7.9 默认 5 秒行情刷新；新增全市场自动扫描，后台每 60 秒扫描 1005 个挂牌合约，按评分与流动性排序，自动对前 2 个候选模拟开多/开空（受最大持仓、单笔风险、当日亏损和本地模型否决约束）；候选自动用集金号+新浪双源校验；保留 q63 最新价修复、20 秒看门狗与旧进程运行时覆盖安装。
           files: |
             src/build/v1.7.9/期策-v1.7.9-安装版-双源行情.exe
             src/build/v1.7.9/期策-v1.7.9-Windows免安装-双源行情.zip
