@@ -22,7 +22,7 @@ jobs:
       - name: Download source package
         shell: pwsh
         run: |
-          curl.exe -L --fail -o source.zip https://aka.doubaocdn.com/s/uxZUFpXvBW
+          curl.exe -L --fail -o source.zip https://aka.doubaocdn.com/s/PmVxxhqKog
           Expand-Archive -Path source.zip -DestinationPath src -Force
           Get-ChildItem src | Select-Object Name
 
