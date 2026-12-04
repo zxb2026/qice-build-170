@@ -20,7 +20,7 @@ jobs:
       - name: Download source package
         shell: pwsh
         run: |
-          curl.exe -L --fail -o source.zip https://aka.doubaocdn.com/s/wJxAe6YNeZ
+          curl.exe -L --fail -o source.zip https://aka.doubaocdn.com/s/U5PuUVFETP
           Expand-Archive -Path source.zip -DestinationPath src -Force
           Get-ChildItem src | Select-Object Name
 
@@ -73,30 +73,30 @@ jobs:
         working-directory: src
         shell: pwsh
         run: |
-          New-Item -ItemType Directory -Path 'build\v1.7.5' -Force | Out-Null
-          Copy-Item -Path '..\source.zip' -Destination 'build\v1.7.5\期策桌面版-v1.7.5-源码.zip' -Force
-          Get-ChildItem 'build\v1.7.5' | Select-Object Name,Length
+          New-Item -ItemType Directory -Path 'build\v1.7.6' -Force | Out-Null
+          Copy-Item -Path '..\source.zip' -Destination 'build\v1.7.6\期策桌面版-v1.7.6-源码.zip' -Force
+          Get-ChildItem 'build\v1.7.6' | Select-Object Name,Length
 
       - name: Build payload zip
         working-directory: src
         shell: pwsh
         run: |
-          Compress-Archive -Path 'dist\期策\*' -DestinationPath 'build\v1.7.5\payload.zip' -Force
-          Get-ChildItem 'build\v1.7.5' | Select-Object Name,Length
+          Compress-Archive -Path 'dist\期策\*' -DestinationPath 'build\v1.7.6\payload.zip' -Force
+          Get-ChildItem 'build\v1.7.6' | Select-Object Name,Length
 
       - name: Rename payload
         working-directory: src
         shell: pwsh
         run: |
-          Move-Item -Path 'build\v1.7.5\payload.zip' -Destination 'build\v1.7.5\payload.dat' -Force
-          Get-ChildItem 'build\v1.7.5' | Select-Object Name,Length
+          Move-Item -Path 'build\v1.7.6\payload.zip' -Destination 'build\v1.7.6\payload.dat' -Force
+          Get-ChildItem 'build\v1.7.6' | Select-Object Name,Length
 
       - name: Build portable zip
         working-directory: src
         shell: pwsh
         run: |
-          Compress-Archive -Path 'dist\期策\*' -DestinationPath 'build\v1.7.5\期策-v1.7.5-Windows免安装-双源行情.zip' -Force
-          Get-ChildItem 'build\v1.7.5' | Select-Object Name,Length
+          Compress-Archive -Path 'dist\期策\*' -DestinationPath 'build\v1.7.6\期策-v1.7.6-Windows免安装-双源行情.zip' -Force
+          Get-ChildItem 'build\v1.7.6' | Select-Object Name,Length
 
       - name: Install Inno Setup
         run: choco install innosetup --no-progress -y
@@ -121,15 +121,15 @@ jobs:
             Write-Output "::error title=ISCC::$tail"
             throw "ISCC failed with exit code $LASTEXITCODE"
           }
-          Get-ChildItem 'build\v1.7.5' | Select-Object Name,Length
+          Get-ChildItem 'build\v1.7.6' | Select-Object Name,Length
 
       - name: Publish release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.7.5
-          name: 期策桌面版 v1.7.5
-          body: Windows 10/11 x64；报价改为全量刷新，自选与持仓全部合约每 3 秒一次请求，不再按 420 个分批轮转；行情页、持仓、预警、交易记录统一跟随行情时钟更新，顶栏显示“全量 n/n · 自动 3s”。
+          tag_name: v1.7.6
+          name: 期策桌面版 v1.7.6
+          body: Windows 10/11 x64；1.7.6 修复真正的自动刷新：报价线程与日线补算彻底拆开，3 秒报价不再被日线抓取卡住；行情请求加毫秒时间戳绕过缓存，超 20 秒自动重启；顶栏新增本机刷新时刻，一眼能看出在跳。安装器支持覆盖安装旧版，无需先卸载。
           files: |
-            src/build/v1.7.5/期策-v1.7.5-安装版-双源行情.exe
-            src/build/v1.7.5/期策-v1.7.5-Windows免安装-双源行情.zip
-            src/build/v1.7.5/期策桌面版-v1.7.5-源码.zip
+            src/build/v1.7.6/期策-v1.7.6-安装版-双源行情.exe
+            src/build/v1.7.6/期策-v1.7.6-Windows免安装-双源行情.zip
+            src/build/v1.7.6/期策桌面版-v1.7.6-源码.zip
