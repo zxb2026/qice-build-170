@@ -20,7 +20,7 @@ jobs:
       - name: Download source package
         shell: pwsh
         run: |
-          curl.exe -L --fail -o source.zip https://aka.doubaocdn.com/s/mn4ht9w2X2
+          curl.exe -L --fail -o source.zip https://aka.doubaocdn.com/s/DzJSklLm6p
           Expand-Archive -Path source.zip -DestinationPath src -Force
           Get-ChildItem src | Select-Object Name
 
@@ -115,7 +115,7 @@ jobs:
         with:
           tag_name: v1.7.9
           name: 期策桌面版 v1.7.9
-          body: Windows 10/11 x64；1.7.9 默认 5 秒行情刷新；新增全市场自动扫描，后台每 60 秒扫描 1005 个挂牌合约，按评分与流动性排序，自动对前 2 个候选模拟开多/开空（受最大持仓、单笔风险、当日亏损和本地模型否决约束）；候选自动用集金号+新浪双源校验；保留 q63 最新价修复、20 秒看门狗与旧进程运行时覆盖安装。
+          body: Windows 10/11 x64；1.7.9 默认 5 秒行情刷新；新增全市场自动扫描，后台每 60 秒扫描 1005 个挂牌合约，按评分与流动性排序，同一品种只保留一个合约，自动对前 2 个候选模拟开多/开空（受最大持仓、单笔风险、当日亏损和本地模型否决约束）；候选自动用集金号+新浪双源校验；保留 q63 最新价修复、20 秒看门狗与旧进程运行时覆盖安装。
           files: |
             src/build/v1.7.9/期策-v1.7.9-安装版-双源行情.exe
             src/build/v1.7.9/期策-v1.7.9-Windows免安装-双源行情.zip
