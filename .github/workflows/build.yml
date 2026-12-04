@@ -22,7 +22,7 @@ jobs:
       - name: Download source package
         shell: pwsh
         run: |
-          curl.exe -L --fail -o source.zip https://aka.doubaocdn.com/s/PmVxxhqKog
+          curl.exe -L --fail -o source.zip https://aka.doubaocdn.com/s/XCxjxLz3Sf
           Expand-Archive -Path source.zip -DestinationPath src -Force
           Get-ChildItem src | Select-Object Name
 
@@ -109,7 +109,7 @@ jobs:
         with:
           tag_name: v1.7.4
           name: 期策桌面版 v1.7.4
-          body: Windows 10/11 x64；新增 K 线悬停十字光标与开高低收浮层、预警声音开关、顶栏行情滞后时长、上次页签记忆；修复安装版卸载程序 unins000.exe 被误删。
+          body: Windows 10/11 x64；新增 K 线悬停十字光标与开高低收浮层、预警声音开关、顶栏行情滞后时长、上次页签记忆；修复安装版卸载程序 unins000.exe 被误删；同一合约 3 秒刷新保留悬停。
           files: |
             src/build/v1.7.4/期策-v1.7.4-安装版-双源行情.exe
             src/build/v1.7.4/期策-v1.7.4-Windows免安装-双源行情.zip
