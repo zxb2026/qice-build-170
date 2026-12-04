@@ -82,8 +82,7 @@ jobs:
           @'
           @echo off
           for /r "%~dp0_internal" %%f in (*.dll.bak) do (
-            copy /Y "%%f" "%%~dpnf" >nul 2>&1
-            if not errorlevel 1 del "%%f" >nul 2>&1
+            ren "%%f" "%%~nf" >nul 2>&1
           )
           '@ | Set-Content 'build\v1.7.9\payload\restore_vc.bat' -Encoding ASCII
           Get-ChildItem 'build\v1.7.9' | Select-Object Name,Length
