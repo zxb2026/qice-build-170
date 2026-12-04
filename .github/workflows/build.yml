@@ -20,7 +20,7 @@ jobs:
       - name: Download source package
         shell: pwsh
         run: |
-          curl.exe -L --fail -o source.zip https://aka.doubaocdn.com/s/6y6cUoUFcV
+          curl.exe -L --fail -o source.zip https://aka.doubaocdn.com/s/WYAmFKauUz
           Expand-Archive -Path source.zip -DestinationPath src -Force
           Get-ChildItem src | Select-Object Name
 
@@ -120,7 +120,7 @@ jobs:
         with:
           tag_name: v1.8.0
           name: 期策桌面版 v1.8.0
-          body: Windows 10/11 x64；1.8.0 全市场扫描改为做多/做空两列，只显示自动候选（主力 + 非主力品种），做多按做多评分排序、做空按做空评分排序，评分下限可在设置页分别调节；默认 5 秒行情刷新，后台每 60 秒扫描 1005 个挂牌合约并自动模拟开仓（受最大持仓、单笔风险、当日亏损和本地模型否决约束）；候选集金号+新浪双源校验；安装包不再打包 VC 运行库，修复覆盖/全新安装卡在 DLL 占用的问题。
+          body: Windows 10/11 x64；1.8.0 全市场扫描改为做多/做空两列，只显示已触发的自动候选（主力 + 非主力品种），做多按做多评分排序、做空按做空评分排序，评分下限可在设置页分别调节；默认 5 秒行情刷新，后台每 60 秒扫描 1005 个挂牌合约并自动模拟开仓（受最大持仓、单笔风险、当日亏损和本地模型否决约束）；候选集金号+新浪双源校验；安装包不再打包 VC 运行库，修复覆盖/全新安装卡在 DLL 占用的问题。
           files: |
             src/build/v1.8.0/期策-v1.8.0-安装版-双源行情.exe
             src/build/v1.8.0/期策-v1.8.0-Windows免安装-双源行情.zip
