@@ -20,7 +20,7 @@ jobs:
       - name: Download source package
         shell: pwsh
         run: |
-          curl.exe -L --fail -o source.zip https://aka.doubaocdn.com/s/VftVbu1M0W
+          curl.exe -L --fail -o source.zip https://aka.doubaocdn.com/s/PKVcmKkUSh
           Expand-Archive -Path source.zip -DestinationPath src -Force
           Get-ChildItem src | Select-Object Name
 
@@ -57,7 +57,7 @@ jobs:
 
       - name: Download Chinese translation
         working-directory: src
-        shell: pwsh
+        shell: pwwsh
         run: |
           curl.exe -L --fail -o 'installer\ChineseSimplified.isl' https://raw.githubusercontent.com/jrsoftware/issrc/refs/heads/main/Files/Languages/ChineseSimplified.isl
           Get-Item 'installer\ChineseSimplified.isl' | Select-Object Name,Length
@@ -73,30 +73,30 @@ jobs:
         working-directory: src
         shell: pwsh
         run: |
-          New-Item -ItemType Directory -Path 'build\v1.7.1' -Force | Out-Null
-          Copy-Item -Path '..\source.zip' -Destination 'build\v1.7.1\期策桌面版-v1.7.1-源码.zip' -Force
-          Get-ChildItem 'build\v1.7.1' | Select-Object Name,Length
+          New-Item -ItemType Directory -Path 'build\v1.7.2' -Force | Out-Null
+          Copy-Item -Path '..\source.zip' -Destination 'build\v1.7.2\期策桌面版-v1.7.2-源码.zip' -Force
+          Get-ChildItem 'build\v1.7.2' | Select-Object Name,Length
 
       - name: Build payload zip
         working-directory: src
         shell: pwsh
         run: |
-          Compress-Archive -Path 'dist\期策\*' -DestinationPath 'build\v1.7.1\payload.zip' -Force
-          Get-ChildItem 'build\v1.7.1' | Select-Object Name,Length
+          Compress-Archive -Path 'dist\期策\*' -DestinationPath 'build\v1.7.2\payload.zip' -Force
+          Get-ChildItem 'build\v1.7.2' | Select-Object Name,Length
 
       - name: Rename payload
         working-directory: src
         shell: pwsh
         run: |
-          Move-Item -Path 'build\v1.7.1\payload.zip' -Destination 'build\v1.7.1\payload.dat' -Force
-          Get-ChildItem 'build\v1.7.1' | Select-Object Name,Length
+          Move-Item -Path 'build\v1.7.2\payload.zip' -Destination 'build\v1.7.2\payload.dat' -Force
+          Get-ChildItem 'build\v1.7.2' | Select-Object Name,Length
 
       - name: Build portable zip
         working-directory: src
         shell: pwsh
         run: |
-          Compress-Archive -Path 'dist\期策\*' -DestinationPath 'build\v1.7.1\期策-v1.7.1-Windows免安装-双源行情.zip' -Force
-          Get-ChildItem 'build\v1.7.1' | Select-Object Name,Length
+          Compress-Archive -Path 'dist\期策\*' -DestinationPath 'build\v1.7.2\期策-v1.7.2-Windows免安装-双源行情.zip' -Force
+          Get-ChildItem 'build\v1.7.2' | Select-Object Name,Length
 
       - name: Install Inno Setup
         run: choco install innosetup --no-progress -y
@@ -121,15 +121,15 @@ jobs:
             Write-Output "::error title=ISCC::$tail"
             throw "ISCC failed with exit code $LASTEXITCODE"
           }
-          Get-ChildItem 'build\v1.7.1' | Select-Object Name,Length
+          Get-ChildItem 'build\v1.7.2' | Select-Object Name,Length
 
       - name: Publish release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.7.1
-          name: 期策桌面版 v1.7.1
-          body: Windows 10/11 x64；双源行情（集金号主源 + 新浪备用）、双时间戳、空状态引导、可视优先/全量轮转刷新；持仓与模拟交易继续 3 秒自动刷新。
+          tag_name: v1.7.2
+          name: 期策桌面版 v1.7.2
+          body: Windows 10/11 x64；双源行情、双时间戳、空状态引导；新增自选代码/名称筛选、K线滚轮缩放、逐行陈旧报价标记；修复托盘关闭失效，记住窗口与分栏布局。
           files: |
-            src/build/v1.7.1/期策-v1.7.1-安装版-双源行情.exe
-            src/build/v1.7.1/期策-v1.7.1-Windows免安装-双源行情.zip
-            src/build/v1.7.1/期策桌面版-v1.7.1-源码.zip
+            src/build/v1.7.2/期策-v1.7.2-安装版-双源行情.exe
+            src/build/v1.7.2/期策-v1.7.2-Windows免安装-双源行情.zip
+            src/build/v1.7.2/期策桌面版-v1.7.2-源码.zip
