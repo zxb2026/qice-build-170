@@ -12,7 +12,7 @@ jobs:
   build:
     runs-on: windows-latest
     env:
-      APP_VERSION: '1.7.3'
+      APP_VERSION: '1.7.4'
     steps:
       - name: Show runner
         run: |
@@ -22,7 +22,7 @@ jobs:
       - name: Download source package
         shell: pwsh
         run: |
-          curl.exe -L --fail -o source.zip https://aka.doubaocdn.com/s/sl6dql44E1
+          curl.exe -L --fail -o source.zip https://aka.doubaocdn.com/s/3P4w27hDfD
           Expand-Archive -Path source.zip -DestinationPath src -Force
           Get-ChildItem src | Select-Object Name
 
@@ -107,10 +107,10 @@ jobs:
       - name: Publish release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.7.3
-          name: 期策桌面版 v1.7.3
-          body: Windows 10/11 x64；新增行情页“＋添加”合约、筛选 Esc 清空、K线周期与缩放记忆、多屏窗口保护和表头名称列防挤压；保留双源行情、双时间戳、3秒刷新与托盘预警。
+          tag_name: v1.7.4
+          name: 期策桌面版 v1.7.4
+          body: Windows 10/11 x64；新增 K 线悬停十字光标与开高低收浮层、预警声音开关、顶栏行情滞后时长、上次页签记忆；修复安装版卸载程序 unins000.exe 被误删。
           files: |
-            src/build/v1.7.3/期策-v1.7.3-安装版-双源行情.exe
-            src/build/v1.7.3/期策-v1.7.3-Windows免安装-双源行情.zip
-            src/build/v1.7.3/期策桌面版-v1.7.3-源码.zip
+            src/build/v1.7.4/期策-v1.7.4-安装版-双源行情.exe
+            src/build/v1.7.4/期策-v1.7.4-Windows免安装-双源行情.zip
+            src/build/v1.7.4/期策桌面版-v1.7.4-源码.zip
