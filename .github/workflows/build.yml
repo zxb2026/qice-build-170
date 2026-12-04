@@ -11,8 +11,6 @@ permissions:
 jobs:
   build:
     runs-on: windows-latest
-    env:
-      APP_VERSION: '1.7.4'
     steps:
       - name: Show runner
         run: |
@@ -22,7 +20,7 @@ jobs:
       - name: Download source package
         shell: pwsh
         run: |
-          curl.exe -L --fail -o source.zip https://aka.doubaocdn.com/s/XCxjxLz3Sf
+          curl.exe -L --fail -o source.zip https://aka.doubaocdn.com/s/AUcIYzrgKF
           Expand-Archive -Path source.zip -DestinationPath src -Force
           Get-ChildItem src | Select-Object Name
 
@@ -47,7 +45,7 @@ jobs:
           [IO.File]::WriteAllText((Resolve-Path QiCe.spec), $spec, (New-Object System.Text.UTF8Encoding($false)))
           Select-String -Path QiCe.spec -Pattern 'name='
 
-      - name: Patch installer and download Chinese translation
+      - name: Patch installer
         working-directory: src
         shell: pwsh
         run: |
@@ -55,6 +53,12 @@ jobs:
           $iss = $iss.Replace('compiler:Languages\ChineseSimplified.isl', 'ChineseSimplified.isl')
           $iss = $iss.Replace('x64compatible', 'x64')
           [IO.File]::WriteAllText((Resolve-Path 'installer\qice.iss'), $iss, (New-Object System.Text.UTF8Encoding($false)))
+          Select-String -Path 'installer\qice.iss' -Pattern 'PayloadDir|Architectures|MessagesFile'
+
+      - name: Download Chinese translation
+        working-directory: src
+        shell: pwsh
+        run: |
           curl.exe -L --fail -o 'installer\ChineseSimplified.isl' https://raw.githubusercontent.com/jrsoftware/issrc/refs/heads/main/Files/Languages/ChineseSimplified.isl
           Get-Item 'installer\ChineseSimplified.isl' | Select-Object Name,Length
 
@@ -65,18 +69,34 @@ jobs:
           if (!(Test-Path 'dist\期策\期策.exe')) { throw 'EXE not built' }
           Get-ChildItem 'dist\期策' | Select-Object -First 5 Name,Length
 
-      - name: Prepare build folder and payload
+      - name: Prepare build folder
         working-directory: src
         shell: pwsh
         run: |
-          $v = $env:APP_VERSION
-          $out = "build\v$v"
-          New-Item -ItemType Directory -Path $out -Force | Out-Null
-          Copy-Item -Path '..\source.zip' -Destination "$out\期策桌面版-v$v-源码.zip" -Force
-          Compress-Archive -Path 'dist\期策\*' -DestinationPath "$out\payload.zip" -Force
-          Move-Item -Path "$out\payload.zip" -Destination "$out\payload.dat" -Force
-          Compress-Archive -Path 'dist\期策\*' -DestinationPath "$out\期策-v$v-Windows免安装-双源行情.zip" -Force
-          Get-ChildItem $out | Select-Object Name,Length
+          New-Item -ItemType Directory -Path 'build\v1.7.5' -Force | Out-Null
+          Copy-Item -Path '..\source.zip' -Destination 'build\v1.7.5\期策桌面版-v1.7.5-源码.zip' -Force
+          Get-ChildItem 'build\v1.7.5' | Select-Object Name,Length
+
+      - name: Build payload zip
+        working-directory: src
+        shell: pwsh
+        run: |
+          Compress-Archive -Path 'dist\期策\*' -DestinationPath 'build\v1.7.5\payload.zip' -Force
+          Get-ChildItem 'build\v1.7.5' | Select-Object Name,Length
+
+      - name: Rename payload
+        working-directory: src
+        shell: pwsh
+        run: |
+          Move-Item -Path 'build\v1.7.5\payload.zip' -Destination 'build\v1.7.5\payload.dat' -Force
+          Get-ChildItem 'build\v1.7.5' | Select-Object Name,Length
+
+      - name: Build portable zip
+        working-directory: src
+        shell: pwsh
+        run: |
+          Compress-Archive -Path 'dist\期策\*' -DestinationPath 'build\v1.7.5\期策-v1.7.5-Windows免安装-双源行情.zip' -Force
+          Get-ChildItem 'build\v1.7.5' | Select-Object Name,Length
 
       - name: Install Inno Setup
         run: choco install innosetup --no-progress -y
@@ -85,7 +105,6 @@ jobs:
         working-directory: src
         shell: pwsh
         run: |
-          $v = $env:APP_VERSION
           $iscc = (Get-Command iscc -ErrorAction SilentlyContinue).Source
           if (-not $iscc) {
             $iscc = @(
@@ -102,15 +121,15 @@ jobs:
             Write-Output "::error title=ISCC::$tail"
             throw "ISCC failed with exit code $LASTEXITCODE"
           }
-          Get-ChildItem "build\v$v" | Select-Object Name,Length
+          Get-ChildItem 'build\v1.7.5' | Select-Object Name,Length
 
       - name: Publish release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.7.4
-          name: 期策桌面版 v1.7.4
-          body: Windows 10/11 x64；新增 K 线悬停十字光标与开高低收浮层、预警声音开关、顶栏行情滞后时长、上次页签记忆；修复安装版卸载程序 unins000.exe 被误删；同一合约 3 秒刷新保留悬停。
+          tag_name: v1.7.5
+          name: 期策桌面版 v1.7.5
+          body: Windows 10/11 x64；报价改为全量刷新，自选与持仓全部合约每 3 秒一次请求，不再按 420 个分批轮转；行情页、持仓、预警、交易记录统一跟随行情时钟更新，顶栏显示“全量 n/n · 自动 3s”。
           files: |
-            src/build/v1.7.4/期策-v1.7.4-安装版-双源行情.exe
-            src/build/v1.7.4/期策-v1.7.4-Windows免安装-双源行情.zip
-            src/build/v1.7.4/期策桌面版-v1.7.4-源码.zip
+            src/build/v1.7.5/期策-v1.7.5-安装版-双源行情.exe
+            src/build/v1.7.5/期策-v1.7.5-Windows免安装-双源行情.zip
+            src/build/v1.7.5/期策桌面版-v1.7.5-源码.zip
